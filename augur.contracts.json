@@ -165,6 +165,24 @@
       "module": "./bot/config-values.contract.ts",
       "mode": "observe",
       "sample": 1
+    },
+    {
+      "id": "C-19",
+      "criterion": "C-19 canViewTeamProduction(actor, project): 認証済みの管理者または有効なチームのメンバーだけに入口を公開する",
+      "symbol": "canViewTeamProduction",
+      "file": "plugins/projects/team-production-access.ts",
+      "module": "./contracts/team-production-access.contract.ts",
+      "mode": "observe",
+      "sample": 1
+    },
+    {
+      "id": "C-20",
+      "criterion": "C-20 classifyTeamGameReadiness(observation): ランナー不達、アプリ未登録、ビルド未確認を区別し、ゲーム画面は準備中とする",
+      "symbol": "classifyTeamGameReadiness",
+      "file": "plugins/projects/team-game-readiness.ts",
+      "module": "./contracts/team-game-readiness.contract.ts",
+      "mode": "observe",
+      "sample": 1
     }
   ]
 }

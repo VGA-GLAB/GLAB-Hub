@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "apps": [
+    {
+      "id": "clicker-a",
+      "name": "Clicker-A",
+      "target": "desktop",
+      "build": {
+        "workingDir": "C:/Site/Games/Clicker-A/unity",
+        "cmd": "C:/Program Files/Unity/Hub/Editor/6000.6.11f1/Editor/Unity.exe",
+        "args": ["-batchmode", "-nographics", "-quit", "-projectPath", "C:/Site/Games/Clicker-A/unity", "-buildTarget", "Win64", "-executeMethod", "BuildScript.PerformBuild", "-buildProfile", "Development", "-buildPath", "C:/Site/Builds/Clicker-A", "-logFile", "-"],
+        "timeoutSec": 1800
+      },
+      "run": {
+        "workingDir": "C:/Site/Builds/Clicker-A",
+        "cmd": "C:/Site/Builds/Clicker-A/Clicker-A.exe",
+        "args": ["-screen-fullscreen", "0"]
+      },
+      "capture": { "type": "window", "windowTitle": "Clicker-A", "fps": 30 }
+    },
+    {
+      "id": "clicker-b",
+      "name": "Clicker-B",
+      "target": "desktop",
+      "build": {
+        "workingDir": "C:/Site/Games/Clicker-B/unity",
+        "cmd": "C:/Program Files/Unity/Hub/Editor/6000.6.11f1/Editor/Unity.exe",
+        "args": ["-batchmode", "-nographics", "-quit", "-projectPath", "C:/Site/Games/Clicker-B/unity", "-buildTarget", "Win64", "-executeMethod", "BuildScript.PerformBuild", "-buildProfile", "Development", "-buildPath", "C:/Site/Builds/Clicker-B", "-logFile", "-"],
+        "timeoutSec": 1800
+      },
+      "run": {
+        "workingDir": "C:/Site/Builds/Clicker-B",
+        "cmd": "C:/Site/Builds/Clicker-B/Clicker-B.exe",
+        "args": ["-screen-fullscreen", "0"]
+      },
+      "capture": { "type": "window", "windowTitle": "Clicker-B", "fps": 30 }
+    }
+  ]
+}

@@ -40,6 +40,10 @@ services:
       # Public leaf-certificate fingerprint; the private signing key stays in the release operator's CNG store.
       GLAB_LIBRARY_CERT_SHA256: 7a6a1ac99b1ac4204f422c0f0da1500bc76fceeac7366688a0f50ec8efcd7aab
       GLAB_LIBRARY_RELEASE_ROOT: ${ARS_ROOT}/GLAB/data/library-releases
+      # チーム制作の入口は projects の GitHub リポジトリと照合する。
+      GLAB_TEAM_PRODUCTION_ENTRIES: >-
+        [{"projectRepo":"https://github.com/VGA-GLAB/Clicker-A","appId":"clicker-a"},
+         {"projectRepo":"https://github.com/VGA-GLAB/Clicker-B","appId":"clicker-b"}]
       CORPUS_TOKEN_MODE: cernere-service-delegation
       CERNERE_PROJECT_KEY: glab
       # ログインはパスキー一本 (Cernere のログイン画面へ移る)。旧 composite (email/password) は Cernere で廃止済み。

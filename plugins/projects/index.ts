@@ -44,6 +44,7 @@ import {
 } from '../data.ts';
 import { GitHubClient, parseRepoUrl } from './github-client.ts';
 import { registerTeamRoutes } from './team-routes.ts';
+import { registerTeamProductionRoutes } from './team-production-routes.ts';
 import { registerShowcaseRoutes } from './showcase-routes.ts';
 import { requireExternalServiceAuth } from './service-auth.ts';
 import { serviceToken } from '../shared.ts';
@@ -112,6 +113,7 @@ function mergePatch(
 
 function makePanelRoutes(r: Hono, ctx: CorpusContext, github: GitHubClient): void {
   registerTeamRoutes(r, ctx);
+  registerTeamProductionRoutes(r, ctx);
   const db = ctx.db;
   const analysisRoot = ctx.env('GLAB_OMNIPOTENS_REVIEW_ROOT');
 

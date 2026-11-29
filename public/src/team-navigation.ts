@@ -1,5 +1,6 @@
 import { apiJson } from '../../corpus/public/src/api.ts';
 import { el } from './dom.ts';
+import { loadProductionTeams, renderTeamProduction } from './team-production.ts';
 
 interface Team {
   id: string; name: string; description: string | null; repoUrl: string | null;
@@ -19,11 +20,15 @@ export function mountTeamNavigation(nav: HTMLElement, main: HTMLElement, beforeO
   let request = 0;
   const cancel = (): void => { request += 1; };
   nav.addEventListener('click', cancel, true);
-  async function open(id: string, section: Section, button: HTMLButtonElement): Promise<void> {
+  function select(button: HTMLButtonElement): number {
     const current = ++request;
     beforeOpen();
     nav.querySelectorAll('button.tab').forEach(item => { item.classList.remove('active'); item.removeAttribute('aria-current'); });
     button.classList.add('active'); button.setAttribute('aria-current', 'page');
+    return current;
+  }
+  async function open(id: string, section: Section, button: HTMLButtonElement): Promise<void> {
+    const current = select(button);
     main.replaceChildren(el('p', 'muted', 'チームを読み込んでいます…'));
     try {
       const { team } = await apiJson<{ team: Team }>(`/api/x/projects/teams/${encodeURIComponent(id)}`);
@@ -51,6 +56,23 @@ export function mountTeamNavigation(nav: HTMLElement, main: HTMLElement, beforeO
       if (!disposed && current === request) main.replaceChildren(el('p', 'error', 'チームを表示できません。所属状況を確認してください。'));
     }
   }
+  const production = el('button', 'tab', 'チーム制作');
+  production.hidden = true;
+  area.append(production);
+  async function openProduction(): Promise<void> {
+    const current = select(production);
+    main.replaceChildren(el('p', 'muted', 'チームを読み込んでいます…'));
+    try {
+      const teams = await loadProductionTeams();
+      if (!disposed && current === request) renderTeamProduction(main, teams);
+    } catch {
+      if (!disposed && current === request) main.replaceChildren(el('p', 'error', 'チーム制作を表示できません。'));
+    }
+  }
+  production.onclick = () => void openProduction();
+  void loadProductionTeams().then(teams => {
+    if (!disposed) production.hidden = teams.length === 0;
+  }).catch(() => { /* Visibility requires confirmed access. */ });
   void apiJson<{ teams: Array<{ id: string; name: string }> }>('/api/x/projects/teams/mine').then(({ teams }) => {
     if (disposed) return;
     if (!teams.length) area.append(el('p', 'muted', '所属チームはありません'));
