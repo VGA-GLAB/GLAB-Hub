@@ -7,6 +7,7 @@ import { decideAdmission, listAdmissions, readAdmission, recordRegistration } fr
 import { createCernereProjectClient } from '../cernere/create-client.ts';
 import { requireExternalServiceAuth } from '../projects/service-auth.ts';
 import { syncRegistrations } from './registration-sync.ts';
+import { registerMcpConnectorRoutes } from './mcp-connector-routes.ts';
 import { getVantanUserProfile } from '../vantan-user/profile-client.ts';
 
 const decision = z.object({ status: z.enum(['approved', 'rejected']), revision: z.number().int().nonnegative() }).strict();
@@ -18,6 +19,7 @@ const module: CorpusModule = {
     const client = createCernereProjectClient(ctx);
     const router = new Hono();
     router.use('*', async (c, next) => { c.header('cache-control', 'private, no-store'); await next(); });
+    registerMcpConnectorRoutes(router, ctx.db);
     router.get('/self', c => {
       const identity = getIdentity(c);
       if (identity.isAdmin) return c.json({ status: 'approved', isAdmin: true });

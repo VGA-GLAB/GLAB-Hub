@@ -32,9 +32,10 @@ import { DirectoryGpsPhotoFiles, type GpsPhotoFileStore } from './gps-photo-file
 import { registerGpsPhotoRoutes } from './gps-photo-routes.ts';
 import { registerAutomaticAttendance } from './automatic-routes.ts';
 import { registerEventAttendance } from './event-approval-routes.ts';
+import { readOwnAttendance } from './own-history.ts';
+import { registerAttendanceMcp } from './mcp-capabilities.ts';
 
 const CHECKIN_FRESHNESS_MS = 120_000;
-const RECENT_ATTENDANCE_DAYS = 30;
 // 1 日分の台帳は GLAB の在籍規模を十分に上回る上限で返す (既定の 100 だと
 // 出席の多い日に管理者一覧が黙って切り捨てられる)。 集計は /summary を使う。
 const ADMIN_LIST_LIMIT = 1_000;
@@ -241,12 +242,7 @@ export function makeRoutes(
 
   router.get('/mine', async (c) => {
     const identity = getIdentity(c);
-    const now = Date.now();
-    const rows = listAttendance(db, {
-      userId: identity.userId,
-      from: dateInJst(now - (RECENT_ATTENDANCE_DAYS - 1) * 86_400_000),
-      to: dateInJst(now),
-    });
+    const rows = readOwnAttendance(db, identity.userId, Date.now());
     return c.json({ attendance: await attendanceViews(db, rows) });
   });
 
@@ -315,6 +311,7 @@ const attendanceModule: CorpusModule = {
       aedilis: makeAedilisConnector(ctx.env),
       photos: new DirectoryGpsPhotoFiles(gpsPhotoDir(ctx)),
     }));
+    registerAttendanceMcp(ctx);
     ctx.registerPanel({ title: '出席', icon: '✅' });
     ctx.logger.info('attendance ready (local Ed25519 attestation verification + ledger)');
   },

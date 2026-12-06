@@ -21,6 +21,7 @@ import { listAvailable, resolveDiscordId, setAvailability, type AvailableMember 
 import { declarePresenceSchema } from './presence-schema.ts';
 import { getSelfAvailability } from './self-availability.ts';
 import { getUserPermissions, canEditPresence } from '../cernere/user-permissions.ts';
+import { registerReadOnlyCapability } from '../access/read-only-capability.ts';
 
 const consultSchema = z.object({ title: z.string().min(1).max(160), body: z.string().min(1).max(8_000) }).strict();
 const availabilitySchema = z.object({ availableNow: z.boolean(), hours: z.number().positive().max(24).optional() }).strict();
@@ -155,6 +156,10 @@ const consultModule: CorpusModule = {
     });
     r.route('/external', external);
     ctx.registerRoute(r);
+    registerReadOnlyCapability(ctx, {
+      id: 'list', title: '部員向けの相談', description: '承認済み部員向けの未解決・解決済みの相談を取得します。',
+      read: db => ({ consults: [...listConsultsByStatus(db, 'open'), ...listConsultsByStatus(db, 'resolved')].map(consultView) }),
+    });
     ctx.registerPanel({ title: '相談', icon: '🗣️' });
   },
 };

@@ -13,6 +13,13 @@ export function currentAdmissionDatabase(): SqlDb {
 
 /** @implements SPEC-GLAB-ADMISSION-001 */
 export const memberAccessPolicy: MiddlewareHandler = async (c, next) => {
+  const path = c.req.path;
+  // Capability HTTP invocation has no connector policy. Legacy Corpus also
+  // lacks the verified MCP context; the OAuth-enabled host sets it after auth.
+  if (path === '/api/capabilities' || path.startsWith('/api/capabilities/') ||
+      ((path === '/mcp' || path.startsWith('/mcp/')) && !c.get('mcpAuth'))) {
+    return c.json({ error: 'mcp_policy_required' }, 403, { 'cache-control': 'private, no-store' });
+  }
   // Service identities already pass Corpus's explicit external-module allowlist;
   // each external route retains its own service scope validation.
   if (getServicePrincipal(c)) return next();

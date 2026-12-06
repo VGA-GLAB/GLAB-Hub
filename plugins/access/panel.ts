@@ -1,5 +1,6 @@
 import { el, type PanelContext } from '../panel-kit.ts';
 import type { Admission } from './contract.ts';
+import { mountMcpConnectorPanel } from './mcp-connector-panel.ts';
 
 export async function mount(container: HTMLElement, ctx: PanelContext): Promise<void> {
   container.replaceChildren(el('h2', undefined, 'GLabの利用承認'));
@@ -28,4 +29,8 @@ export async function mount(container: HTMLElement, ctx: PanelContext): Promise<
     }
     container.append(card);
   }
+  const mcp = el('section');
+  container.append(mcp);
+  try { await mountMcpConnectorPanel(mcp, ctx); }
+  catch { mcp.replaceChildren(el('p', 'error', 'MCP コネクタの設定を取得できませんでした。')); }
 }

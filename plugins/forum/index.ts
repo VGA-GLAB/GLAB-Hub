@@ -2,29 +2,20 @@ import { Hono, getIdentity } from '../../corpus/server/hub/sdk.ts';
 import type { CorpusContext, CorpusModule } from '../../corpus/server/hub/sdk.ts';
 import { z } from 'zod';
 import { ensureSchema } from '../data.ts';
-import { canSee, resolveRoles, parseAudience as audience } from '../roles/audience.ts';
+import { resolveRoles } from '../roles/audience.ts';
+import { registerReadOnlyCapability } from '../access/read-only-capability.ts';
+import { view, visible, visibleThreads } from './thread-view.ts';
 import {
   deleteThread,
   findThread,
   insertComment,
   insertThread,
   listComments,
-  listThreads,
   pinThread,
-  type ForumThreadRow,
 } from './store.ts';
 
 const threadSchema = z.object({ title: z.string().min(1).max(160), body: z.string().min(1).max(8_000), audienceRoles: z.array(z.string().regex(/^[a-z][a-z0-9_-]{0,62}$/)).max(20).default([]) }).strict();
 const commentSchema = z.object({ body: z.string().min(1).max(4_000) }).strict();
-
-/** 役職は呼び出し側で 1 リクエスト 1 回だけ引く (一覧で行ごとに引かない)。 */
-function visible(thread: ForumThreadRow, viewer: { userId: string; isAdmin: boolean }, roles: string[]): boolean {
-  return canSee(audience(thread.audience_roles), roles, thread.created_by === viewer.userId, viewer.isAdmin);
-}
-
-function view(thread: ForumThreadRow): Record<string, unknown> {
-  return { id: thread.id, title: thread.title, body: thread.body, audienceRoles: audience(thread.audience_roles) ?? [], pinned: Boolean(thread.pinned), createdBy: thread.created_by, createdAt: thread.created_at };
-}
 
 const forumModule: CorpusModule = {
   id: 'forum', title: 'フォーラム', icon: '💬',
@@ -49,11 +40,7 @@ const forumModule: CorpusModule = {
       const identity = getIdentity(c);
       const q = c.req.query('q')?.trim();
       const role = c.req.query('role')?.trim();
-      const rows = listThreads(ctx.db, q);
-      const roles = resolveRoles(ctx.db, identity.userId);
-      const threads = rows.filter((thread) => visible(thread, identity, roles))
-        .filter((thread) => !role || (audience(thread.audience_roles) ?? []).includes(role)).map(view);
-      return c.json({ threads });
+      return c.json({ threads: visibleThreads(ctx.db, identity, q, role) });
     });
     r.get('/threads/:id', (c) => {
       const identity = getIdentity(c);
@@ -93,6 +80,10 @@ const forumModule: CorpusModule = {
       return c.json({ ok: true, id }, 201);
     });
     ctx.registerRoute(r);
+    registerReadOnlyCapability(ctx, {
+      id: 'threads_list', title: 'フォーラムのスレッド', description: '現在の所属ロールで閲覧できるスレッドを取得します。',
+      read: (db, identity) => ({ threads: visibleThreads(db, identity) }),
+    });
     ctx.registerPanel({ title: 'フォーラム', icon: '💬' });
   },
 };

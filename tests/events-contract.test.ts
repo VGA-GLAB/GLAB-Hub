@@ -5,8 +5,11 @@ import { test } from 'node:test';
 const text = (path: string) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('events restrict visibility and exclude role-limited reminders', async () => {
-  const [routes, store] = await Promise.all([text('plugins/events/index.ts'), text('plugins/events/store.ts')]);
-  assert.match(routes, /canSee\(audience\(event\.audience_roles\)/);
+  const [routes, store, visibility] = await Promise.all([
+    text('plugins/events/index.ts'), text('plugins/events/store.ts'), text('plugins/events/visible-events.ts'),
+  ]);
+  assert.match(routes, /visibleEvents\(ctx\.db, identity, rows\)/);
+  assert.match(visibility, /canSee\(parseAudience\(event\.audience_roles\)/);
   assert.match(store, /audience_roles IS NULL OR audience_roles = '\[\]'/);
   assert.match(store, /markOccurrenceNotified/);
 });

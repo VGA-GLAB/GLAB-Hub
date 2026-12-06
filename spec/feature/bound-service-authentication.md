@@ -605,3 +605,17 @@ connection, startup traffic, credential format or custom signature is added.
 Cr operation declarations/current consent, explicit administrator audiences,
 protected canonical source reflection, runtime verification, other targets/native
 consumers and coordinated cutover remain separate unfinished conditions.
+
+## GLAB MCP connector administration and reads
+
+`GET /api/x/access/mcp-connectors` maps to `mcp.connectors.read` with risk
+`sensitive_read`. `PUT /api/x/access/mcp-connectors/:connectorId` maps to
+`mcp.connectors.update` with risk `important` and a 16 KiB body ceiling. The
+operation gate and route both require a current approved GLAB administrator.
+
+GLAB's MCP policy intersects the read-only tool catalog, the active connector's
+grants, verified Cernere OAuth permissions, and the current GLAB admission row.
+Each tool binds data reads to the verified subject and applies domain row ACLs.
+The host keeps legacy MCP and generic HTTP capability invocation closed. The MCP
+policy becomes active when wired into the OAuth-enabled Corpus host. See
+[GLAB MCP connector access](mcp-connector-access.md).

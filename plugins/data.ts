@@ -103,6 +103,22 @@ CREATE TABLE IF NOT EXISTS glab_admission (
   notification_state TEXT NOT NULL DEFAULT 'pending' CHECK(notification_state IN ('pending','sending','sent')),
   notification_id TEXT
 );
+CREATE TABLE IF NOT EXISTS glab_mcp_connectors (
+  connector_id TEXT PRIMARY KEY NOT NULL,
+  display_name TEXT NOT NULL,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  notes TEXT,
+  updated_by TEXT,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS glab_mcp_connector_permissions (
+  connector_id TEXT NOT NULL REFERENCES glab_mcp_connectors(connector_id),
+  permission_key TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+  updated_by TEXT,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (connector_id, permission_key)
+);
 CREATE TABLE IF NOT EXISTS glab_event_attendance_approval (
   event_id INTEGER NOT NULL,
   occurrence_start INTEGER NOT NULL,

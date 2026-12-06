@@ -6,7 +6,9 @@ import { Hono, getIdentity, cacheDisplayName } from '../../corpus/server/hub/sdk
 import type { CorpusModule, CorpusContext, ServiceConnector } from '../../corpus/server/hub/sdk.ts';
 import { z } from 'zod';
 import { EventOwnerRejected, getEventStore, type EventRow } from './store.ts';
-import { canSee, resolveRoles, parseAudience as audience } from '../roles/audience.ts';
+import { parseAudience as audience } from '../roles/audience.ts';
+import { visibleEvents } from './visible-events.ts';
+import { registerEventsMcp } from './mcp-capabilities.ts';
 import { getFacilityStore, type GlabFacility } from './facility-store.ts';
 import { makeAedilisConnector } from '../shared.ts';
 import {
@@ -179,12 +181,7 @@ export function makeRoutes(ctx: CorpusContext, aedilis: AedilisEventRequests, co
     const rows = await events.list({ includePast, from: fromAt, to: toAt });
     actor.assertCurrent();
     // The PostgreSQL read yields; use current roles when projecting private rows.
-    const roles = resolveRoles(ctx.db, identity.userId);
-    return c.json({
-      events: rows
-        .filter((event) => canSee(audience(event.audience_roles), roles, event.created_by === identity.userId, identity.isAdmin))
-        .map(eventView),
-    });
+    return c.json({ events: visibleEvents(ctx.db, identity, rows).map(eventView) });
   });
 
   routes.post('/events', async (c) => {
@@ -347,6 +344,7 @@ const eventsModule: CorpusModule = {
     const connector = makeAedilisConnector(ctx.env);
     const aedilis = new AedilisEventClient(connector, ctx.tokenProvider);
     ctx.registerRoute(makeRoutes(ctx, aedilis, connector));
+    registerEventsMcp(ctx);
     ctx.registerPanel({ title: 'イベント', icon: '📅' });
     ctx.logger.info('events ready (GLAB PostgreSQL + Aedilis reservations)');
   },

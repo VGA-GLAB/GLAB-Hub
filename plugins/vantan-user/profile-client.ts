@@ -7,7 +7,7 @@ const PROFILE_PROJECT_KEY = 'glab';
 export const PROFILE_READ_COLUMNS = ['name', 'role_title', 'department_name', 'member_type', 'nickname', 'grade', 'company'] as const;
 
 export async function getVantanUserProfile(
-  client: CernereProjectClient,
+  client: Pick<CernereProjectClient, 'getUserData'>,
   userId: string,
 ): Promise<VantanUserProfile> {
   const raw = await client.getUserData(userId, PROFILE_PROJECT_KEY, [...PROFILE_READ_COLUMNS]);

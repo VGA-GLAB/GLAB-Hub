@@ -20,6 +20,7 @@
 //    という表記からの意図的な差異。 理由は同 md に明記)。
 
 import { Hono, getDisplayName, requireAdmin } from '../../corpus/server/hub/sdk.ts';
+import { registerProjectsMcp } from './mcp-capabilities.ts';
 import type { CorpusContext, CorpusDb, CorpusModule } from '../../corpus/server/hub/sdk.ts';
 import { z } from 'zod';
 import {
@@ -268,6 +269,7 @@ const projectsModule: CorpusModule = {
     registerShowcaseRoutes(routes, ctx);
     makeExternalRoutes(routes, ctx);
     ctx.registerRoute(routes);
+  registerProjectsMcp(ctx);
     ctx.registerPanel({ title: 'プロジェクト', icon: '🎮' });
     ctx.logger.info(
       `projects ready (registry = GLAB 正本${serviceToken(ctx.env) ? '' : ' / 外部 API の固定トークン未設定 = Cernere service token のみ受理'})`,

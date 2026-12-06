@@ -6,8 +6,10 @@ const readSource = (relative: string): string =>
   readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8');
 
 test('forum listing filters by canSee on the server', () => {
-  const src = readSource('plugins/forum/index.ts');
-  assert.ok(/canSee\(/.test(src), 'forum routes must apply canSee server-side');
+  const routes = readSource('plugins/forum/index.ts');
+  const visibility = readSource('plugins/forum/thread-view.ts');
+  assert.match(routes, /visibleThreads\(ctx\.db, identity, q, role\)/);
+  assert.match(visibility, /canSee\(parseAudience\(thread\.audience_roles\)/);
 });
 
 test('consult external routes are guarded by a service token', () => {

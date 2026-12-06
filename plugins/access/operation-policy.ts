@@ -2,7 +2,7 @@
  * Endpoints retain their own row/transaction authorization after this common gate.
  * @implements SPEC-GLAB-BOUND-AUTH-001
  */
-import type { ServiceOperationPolicy } from '../../corpus/server/hub/sdk.ts';
+import type { AuthIdentity, Context, ServiceOperationPolicy } from '../../corpus/server/hub/sdk.ts';
 import { currentAdmissionDatabase } from './policy.ts';
 import { readAdmission } from './store.ts';
 import { getGpsPhoto, getProject } from '../data.ts';
@@ -30,6 +30,8 @@ import { facilityOperationPolicy } from './facility-operations.ts';
 import { meetingOperationPolicy } from './meeting-operations.ts';
 import { managedMeetOperationPolicy } from './managed-meet-operations.ts';
 import { eventMutationOperationPolicy } from './event-mutation-operations.ts';
+import { isMcpApproved } from './mcp-admission.ts';
+import { MCP_CONNECTOR_ID, MCP_SETTINGS_BODY_LIMIT } from './mcp-connector-input.ts';
 
 const attendance = attendanceOperationPolicy();
 const resident = residentOperationPolicy();
@@ -40,8 +42,19 @@ const coreMetadata = new Map([
   ['/api/hub/connectors', 'hub.connectors.read'], ['/api/hub/modules', 'hub.modules.read'], ['/api/hub/services', 'hub.services.read'],
 ]);
 
+function authorizeMcpAdmin(_c: Context, identity: AuthIdentity): boolean {
+  return identity.isAdmin && isMcpApproved(currentAdmissionDatabase(), identity);
+}
+
 export const glabOperationPolicy: ServiceOperationPolicy = c => {
   const path = c.req.path, method = c.req.method;
+  if (method === 'GET' && path === '/api/x/access/mcp-connectors') {
+    return classify('mcp.connectors.read', 'sensitive_read', authorizeMcpAdmin);
+  }
+  const connectorId = /^\/api\/x\/access\/mcp-connectors\/([^/]+)$/.exec(path)?.[1];
+  if (method === 'PUT' && connectorId && MCP_CONNECTOR_ID.test(connectorId)) {
+    return classify('mcp.connectors.update', 'important', authorizeMcpAdmin, MCP_SETTINGS_BODY_LIMIT);
+  }
   const hub = hubOperationPolicy(c);
   if (hub) return hub;
   const memberContent = memberContentOperationPolicy(c) ?? questOperationPolicy(c);

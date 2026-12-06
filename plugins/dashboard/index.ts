@@ -20,6 +20,7 @@ import { getVantanUserProfile } from '../vantan-user/profile-client.ts';
 import { isCompleteVantanUserProfile } from '../vantan-user/profile-schema.ts';
 import { listMemberRoles, listRecentActivity, readActivityStats } from './activity.ts';
 import { registerHeaderRoutes } from './header-routes.ts';
+import { registerDashboardMcp } from './mcp-capabilities.ts';
 
 /** 一覧に出すアクティビティの件数。 画面 1 枚に収まる範囲。 */
 const ACTIVITY_LIMIT = 20;
@@ -105,6 +106,7 @@ const dashboardModule: CorpusModule = {
     });
 
     ctx.registerRoute(router);
+    registerDashboardMcp(ctx);
     ctx.registerPanel({ title: 'ダッシュボード', icon: '🏠' });
   },
 };

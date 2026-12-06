@@ -183,6 +183,33 @@
       "module": "./contracts/team-game-readiness.contract.ts",
       "mode": "observe",
       "sample": 1
+    },
+    {
+      "id": "C-21",
+      "criterion": "C-21 decideMcpAccess(requirements): 明示された読み取りツール、コネクタ許可、トークンスコープ、ライブ承認の全条件を満たす場合だけ許可する",
+      "symbol": "decideMcpAccess",
+      "file": "plugins/access/mcp-policy.ts",
+      "module": "./contracts/mcp-access.contract.ts",
+      "mode": "observe",
+      "sample": 1
+    },
+    {
+      "id": "C-22",
+      "criterion": "C-22 parseConnectorSettings(input): カタログ外の権限キーを含む設定を拒否する",
+      "symbol": "parseConnectorSettings",
+      "file": "plugins/access/mcp-connector-input.ts",
+      "module": "./contracts/mcp-connector-input.contract.ts",
+      "mode": "observe",
+      "sample": 1
+    },
+    {
+      "id": "C-23",
+      "criterion": "C-23 readMcpProjectDetail(db, userId, id): アクティブなプロジェクトの非公開詳細は現在の所属メンバーだけに返す",
+      "symbol": "readMcpProjectDetail",
+      "file": "plugins/projects/mcp-capabilities.ts",
+      "module": "./contracts/mcp-project-detail.contract.ts",
+      "mode": "observe",
+      "sample": 1
     }
   ]
 }
