@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Hono, type AuthIdentity, type Context } from '../corpus/server/hub/sdk.ts';
+import { Hono, type AuthIdentity, type Context, type McpAuthContext, type McpTool } from '../corpus/server/hub/sdk.ts';
 import { MCP_PERMISSION_KEYS } from '../plugins/access/mcp-catalog.ts';
 import { registerMcpConnectorRoutes } from '../plugins/access/mcp-connector-routes.ts';
 import { listMcpConnectors, saveMcpConnector } from '../plugins/access/mcp-connector-store.ts';
@@ -11,8 +11,14 @@ import { openTempDb } from './sqlite-fixture.ts';
 
 const settings = { displayName: 'Client', isActive: true, permissions: { 'mcp:dashboard:read': true } };
 const identity: AuthIdentity = { userId: 'member', externalId: 'external', role: 'member', displayName: null, projectKey: 'glab', isAdmin: false };
-const oauth = { identity, authMethod: 'mcp_oauth' as const, connectorId: 'client', permissions: ['mcp:dashboard:read'] };
-const summary = { name: 'dashboard__summary', annotations: { readOnlyHint: true } };
+const oauth: McpAuthContext = {
+  identity, authMethod: 'mcp_oauth', connectorId: 'client', permissions: ['mcp:dashboard:read'],
+  scopes: [], clientId: 'client', deviceId: null,
+};
+const summary: McpTool = {
+  name: 'dashboard__summary', title: 'Summary', description: 'Read the dashboard', inputSchema: { type: 'object' },
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+};
 
 test('all four independent MCP authorization requirements must hold', () => {
   const allow = { readOnlyTool: true, connectorGranted: true, tokenGranted: true, memberApproved: true };
@@ -27,7 +33,7 @@ test('MCP policy filters and calls use current connector, scope, explicit tool a
   const save = (id: string, active: boolean) => saveMcpConnector(db, id, { ...settings, isActive: active }, 'admin', '2026-12-06T00:00:00Z');
   const check = (auth = oauth, tool = summary.name) => glabMcpPolicy.authorizeToolCall(tool, {}, auth);
   const tools = [summary, { ...summary, name: 'constructor' }, { ...summary, name: 'profile__self' },
-    { ...summary, annotations: { readOnlyHint: false } }];
+    { ...summary, annotations: { ...summary.annotations, readOnlyHint: false } }];
   const approved = 'INSERT INTO glab_admission (user_id, requested_at, status) VALUES (?, 1, ?)';
   db.prepare(approved).run(identity.userId, 'pending');
   save('client', true);

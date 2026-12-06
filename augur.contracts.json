@@ -210,6 +210,15 @@
       "module": "./contracts/mcp-project-detail.contract.ts",
       "mode": "observe",
       "sample": 1
+    },
+    {
+      "id": "C-24",
+      "criterion": "C-24 filterGlabMcpTools(tools, auth): OAuth のツール一覧は読み取り専用で、Cernere の許可に対応するカタログ登録済みツールだけを返す",
+      "symbol": "filterGlabMcpTools",
+      "file": "plugins/access/mcp-policy.ts",
+      "module": "./contracts/mcp-tool-discovery.contract.ts",
+      "mode": "observe",
+      "sample": 1
     }
   ]
 }

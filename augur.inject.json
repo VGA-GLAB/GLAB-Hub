@@ -12,6 +12,7 @@
     "plugins/attendance/location-statement.ts",
     "plugins/attendance/gps-checkin.ts",
     "plugins/data.ts",
+    "plugins/access/mcp-policy.ts",
     "plugins/projects/service-token-verifier.ts",
     "plugins/projects/service-auth.ts",
     "plugins/projects/paseto-v4-public.ts",

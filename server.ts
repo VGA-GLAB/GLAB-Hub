@@ -21,6 +21,7 @@ import { cernereClientOwner } from './plugins/cernere/shared-owner.ts';
 import { createShutdown } from './plugins/cernere/shutdown.ts';
 import { memberAccessPolicy } from './plugins/access/policy.ts';
 import { glabOperationPolicy } from './plugins/access/operation-policy.ts';
+import { glabMcpPolicy } from './plugins/access/mcp-policy.ts';
 import { createGlabPublicRoutes } from './plugins/public-routes.ts';
 import { closeTirociniumCalls } from './plugins/tirocinium/call-routes.ts';
 import {
@@ -114,6 +115,7 @@ try {
     const runtime = await startCorpus({
       operationPolicy: glabOperationPolicy,
       accessPolicy: memberAccessPolicy,
+      mcpPolicy: glabMcpPolicy,
       publicReadRoutes: db => createGlabPublicRoutes(db, resolve(ROOT, 'public/legal'), resolve(ROOT, 'public/client')),
     });
     // 起動中に停止信号が来ていたら shutdown は済んでいるので、起動し終えた Corpus をここで閉じる。

@@ -32,4 +32,4 @@ Actio `actio:885dea52-baa5-49c4-85aa-09f46a4f90b0`
 
 ## Corpus 接続
 
-Corpus の MCP OAuth 更新を取り込んだ後、`server.ts` の `startCorpus` オプションに `mcpPolicy: glabMcpPolicy` を渡す。現行版では認証済み MCP コンテキストが発行されず、GLAB のホストポリシーが `/mcp` を閉じる。コネクタ判定のない汎用 HTTP capability 経路も閉じる。MCP OAuth 更新前でも管理 API と画面で設定できる。
+`server.ts` は `startCorpus` に `mcpPolicy: glabMcpPolicy` を渡す。Corpus は `/mcp` の認証を担当し、OAuth トークンを Cernere に照会して MCP 認証コンテキストを生成する。未認証の要求には `401` と `WWW-Authenticate` を返す。GLAB はツール一覧と呼び出しにコネクタ認可を適用する。汎用 HTTP capability 経路は引き続き閉じる。
