@@ -450,6 +450,16 @@ function ensureCommunitySchema(db: SqlDb): void {
   db.exec('CREATE INDEX IF NOT EXISTS glab_consult_resolved_posted_at ON glab_consult(resolved_posted_at)');
   // 相談作成のレート制限が毎回引く (created_by, created_at) 用。
   db.exec('CREATE INDEX IF NOT EXISTS glab_consult_created_by ON glab_consult(created_by, created_at)');
+  // claude.ai の Consult ページへの参加申請 (plugins/consult-page)。 1 人 1 行。
+  // 名前は保管しない (Cernere glab profile が正本)。 claude_email は招待に使う宛先だけ。
+  db.exec(`CREATE TABLE IF NOT EXISTS glab_consult_page_request (
+    user_id TEXT PRIMARY KEY, claude_email TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL CHECK(status IN ('pending', 'invited', 'declined', 'withdrawn')),
+    requested_at INTEGER NOT NULL, decided_at INTEGER NULL, decided_by TEXT NULL,
+    notification_state TEXT NOT NULL DEFAULT 'pending' CHECK(notification_state IN ('pending', 'sending', 'sent', 'skipped')),
+    notification_id TEXT NULL
+  )`);
+  db.exec('CREATE INDEX IF NOT EXISTS glab_consult_page_request_notify ON glab_consult_page_request(notification_state, status)');
   for (const role of DEFAULT_ROLE_DEFS) {
     db.prepare(`INSERT INTO glab_role_def (key, label, sort) VALUES (?, ?, ?)
       ON CONFLICT(key) DO NOTHING`).run(role.key, role.label, role.sort);

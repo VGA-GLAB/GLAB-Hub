@@ -25,6 +25,7 @@ import { createConsultThread, ensureConsultForum, resolveConsultThread } from '.
 import { consultsPendingPost, consultsPendingResolveNotice, markConsultPosted, markConsultResolvedPosted } from '../../plugins/consult/store.ts';
 import { postDailyEngagementIfDue } from './daily-engagement.ts';
 import { notifyAdmissions } from './admissions.ts';
+import { notifyConsultPageRequests } from './consult-page-requests.ts';
 
 /** 1 tick で流す感想リレーの最大件数。 */
 const REVIEW_RELAY_BATCH = 10;
@@ -37,6 +38,8 @@ export function startScheduler(client: Client, db: SqlDb, cfg: BotConfig): () =>
     try {
       try { await notifyAdmissions(client, db, cfg); }
       catch { console.error('[glab-bot] admission notification incomplete; inspect queued/sending records before retry'); }
+      try { await notifyConsultPageRequests(client, db, cfg); }
+      catch { console.error('[glab-bot] consult page request notification incomplete; inspect sending records before retry'); }
       // 日次通知は内部で失敗を隔離するため、他の通知源より先に独立して試行できる。
       await postDailyEngagementIfDue(client, db, cfg);
       const events = getEventStore();

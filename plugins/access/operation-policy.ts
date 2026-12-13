@@ -15,6 +15,7 @@ import { questOperationPolicy } from './quest-operations.ts';
 import { voluptasOperationPolicy } from './voluptas-operations.ts';
 import { forumOperationPolicy } from './forum-operations.ts';
 import { consultOperationPolicy } from './consult-operations.ts';
+import { consultPageOperationPolicy } from './consult-page-operations.ts';
 import { roleOperationPolicy } from './role-operations.ts';
 import { rosterOperationPolicy } from './roster-operations.ts';
 import { profileOperationPolicy } from './profile-operations.ts';
@@ -59,7 +60,7 @@ export const glabOperationPolicy: ServiceOperationPolicy = c => {
   if (hub) return hub;
   const memberContent = memberContentOperationPolicy(c) ?? questOperationPolicy(c);
   if (memberContent) return memberContent;
-  const discussion = forumOperationPolicy(c) ?? consultOperationPolicy(c);
+  const discussion = forumOperationPolicy(c) ?? consultOperationPolicy(c) ?? consultPageOperationPolicy(c);
   if (discussion) return discussion;
   const membership = roleOperationPolicy(c) ?? rosterOperationPolicy(c);
   if (membership) return membership;
